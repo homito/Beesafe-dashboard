@@ -8,6 +8,7 @@ from controller.anomaly_controller import AnomalyController
 
 from streamlit_autorefresh import st_autorefresh
 import matplotlib.pyplot as plt
+import numpy as np 
 
 # Configuration de la page
 st.set_page_config(page_title="BeeSafe Dashboard", layout="wide")
@@ -24,7 +25,7 @@ if "polling_started" not in st.session_state:
 st.title("🐝 BeeSafe - Dashboard en temps réel")
 
 # Image décorative à gauche (optionnelle)
-#st.sidebar.image("assets/beehive.png", use_column_width=True)
+st.sidebar.image("beehive.png", use_container_width=True)
 
 # Gestionnaires
 manager = HiveManager.get_instance()
@@ -86,20 +87,23 @@ for i, hive in enumerate(hives):
         )
 
 # Section Graphique de température
-st.divider()
-st.subheader("📉 Évolution de la température dans les ruches au cours du temps")
-
 fig, ax = plt.subplots()
 colors = ["red", "green", "blue", "orange", "purple"]
 
 for i, hive in enumerate(hives):
     if hive.data_history:
-        times = list(range(len(hive.data_history)))
+        times = [i * 5 for i in range(len(hive.data_history))]  # Temps simulé : 5s par point
         temps = [entry.get("temperature", None) for entry in hive.data_history]
         ax.plot(times, temps, label=hive.id, color=colors[i % len(colors)])
 
-ax.set_xlabel("Temps (secondes)")
+
+# Axe Y : température de 0 à 55 avec intervalle de 5
+ax.set_yticks(np.arange(20, 56, 5))
+ax.set_ylim(20, 55)
 ax.set_ylabel("Température (°C)")
+
 ax.set_title("Évolution de la température dans les ruches au cours du temps")
 ax.legend()
+ax.grid(True)
+
 st.pyplot(fig)
