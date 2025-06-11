@@ -3,30 +3,19 @@ name = "beesafe-dashboard"
 version = "0.1.0"
 description = ""
 authors = [
-    {name = "FRANCK",email = "happivodie@et.esiea.fr"}
+    {name = "FRANCK", email = "happivodie@et.esiea.fr"}
 ]
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-<<<<<<< HEAD
-    "streamlit (>=1.45.1,<2.0.0)",
-    "streamlit-autorefresh (>=1.0.1,<2.0.0)",
-    "requests (>=2.32.4,<3.0.0)",
-    "matplotlib (>=3.10.3,<4.0.0)"
+    "streamlit>=1.45.1,<2.0.0",
+    "streamlit-autorefresh>=1.0.1,<2.0.0", 
+    "requests>=2.32.4,<3.0.0",
+    "matplotlib>=3.10.3,<4.0.0"
 ]
 
 [tool.poetry.scripts]
 beesafe = "app:main"
-
-=======
-    "requests (>=2.32.4,<3.0.0)",
-    "streamlit (>=1.45.1,<2.0.0)",
-    "numpy (>=2.3.0,<3.0.0)",
-    "pandas (>=2.3.0,<3.0.0)",
-    "matplotlib (>=3.10.3,<4.0.0)"
-]
-
->>>>>>> 50736489822d5d0161bf6fcea1d07d17171ca3b0
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
