@@ -9,6 +9,7 @@ poetry.toml
 # logs
 *.log
 *.json
+*.jsonl
 
 # linter
 score.sh
