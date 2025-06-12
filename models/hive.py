@@ -6,6 +6,8 @@ from logger import setup_logger
 
 logger = setup_logger()
 
+HIVE_LOG_PATH = "data/hives/"
+
 class Hive:
     def __init__(self, hive_id: str):
         self.id = hive_id
@@ -31,9 +33,9 @@ class Hive:
         self.save_to_disk(data)
 
     def save_to_disk(self, data: dict):
-        data_path = Path("data")
+        data_path = Path(HIVE_LOG_PATH) 
         data_path.mkdir(exist_ok=True)
-        file_path = data_path / f"{self.id}.jsonl"
+        file_path = data_path / f"{self.id}.json"
         try:
             with open(file_path, "a") as f:
                 f.write(json.dumps(data) + "\n")
