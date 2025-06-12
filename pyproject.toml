@@ -24,3 +24,12 @@ beesafe = "app:main"
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+packages = [
+    { include = "core", from = "src" },
+    { include = "controller", from = "src" },
+    { include = "models", from = "src" },
+    { include = "strategies", from = "src" },
+    { include = "views", from = "src" }
+]
