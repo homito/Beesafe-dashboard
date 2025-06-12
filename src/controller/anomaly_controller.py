@@ -41,3 +41,11 @@ class AnomalyController:
                     alerts.append(strategy.get_alert_message(hive.id))
 
         return alerts
+
+    def add_strategy(self, strategy):
+        """
+        Adds a new anomaly detection strategy to the controller.
+        Args:
+            strategy: An instance of a class implementing the anomaly detection strategy.
+        """
+        self.strategies.append(strategy)
