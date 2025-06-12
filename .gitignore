@@ -1,0 +1,15 @@
+# environment
+env/
+.venv
+venv/
+.vscode/
+__pycache__/
+poetry.toml
+
+# logs
+*.log
+*.json
+
+# linter
+score.sh
+output.txt
