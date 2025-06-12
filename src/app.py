@@ -7,7 +7,7 @@ to be executed via the command `poetry run beesafe`, as specified in the project
 `pyproject.toml` configuration file.
 """
 import sys
-import streamlit.web.cli as stcli
+#import streamlit.web.cli as stcli
 
 def main():
     """
