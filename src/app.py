@@ -12,7 +12,7 @@ def main():
     Utilisable via 'poetry run beesafe' (voir pyproject.toml)
     """
     print("[INFO] Lancement de BeeSafe Dashboard via Streamlit...")
-    subprocess.run(["streamlit", "run", "views/dashboard.py"])
+    subprocess.run(["streamlit", "run", "src/views/dashboard.py"])
 
 if __name__ == "__main__":
     main()
