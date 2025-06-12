@@ -35,7 +35,7 @@ class Hive:
     def save_to_disk(self, data: dict):
         data_path = Path(HIVE_LOG_PATH) 
         data_path.mkdir(exist_ok=True)
-        file_path = data_path / f"{self.id}.json"
+        file_path = data_path / f"{self.id}.jsonl"
         try:
             with open(file_path, "a") as f:
                 f.write(json.dumps(data) + "\n")
