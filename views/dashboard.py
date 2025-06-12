@@ -58,7 +58,7 @@ try:
     st.title("🐝 BeeSafe - Dashboard en temps réel")
 
     # 🌄 Image décorative
-    st.sidebar.image("beehive.png", use_container_width=True)
+    st.sidebar.image("resources/img/beehive.png", use_container_width=True)
 
     # 🚨 Section Alertes
     st.subheader("🚨 Alertes détectées")
