@@ -1,6 +1,11 @@
 """
 Concrete Anomaly Strategy Module
-This module contains concrete implementation of the AnomalyStrategy class.
+This module contains concrete implementations of the AnomalyStrategy class.
+
+Classes:
+    OverheatAnomaly: Detects overheat anomalies based on temperature readings.
+    SilenceAnomaly: Detects silence anomalies based on sound levels and spectrum.
+    SwarmAnomaly: Detects swarm anomalies based on hive activity patterns.
 """
 import statistics
 from strategies.base import AnomalyStrategy
