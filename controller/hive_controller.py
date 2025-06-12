@@ -1,10 +1,11 @@
 import requests
-import threading
 from core.manager import HiveManager
+from logger import setup_logger
 
 API_URL = "https://beehives-api.esiea.fr/ruches"
 INTERVAL = 5  # secondes
 
+logger = setup_logger()
 
 class HiveAPIController:
     def __init__(self):
@@ -12,36 +13,30 @@ class HiveAPIController:
         self.running = False
 
     def fetch_data(self):
-        """
-        Interroge l'API et met à jour le HiveManager avec les nouvelles données.
-        """
         try:
-            print("[DEBUG] Fetching data from API...")
+            logger.info("Récupération des données de l'API...")
             response = requests.get(API_URL)
             response.raise_for_status()
             data = response.json()
-            print(f"[DEBUG] Received data: {data}")
+            logger.debug(f"Données reçues : {data}")
 
             for hive_data in data:
-                print(f"[DEBUG] Processing hive: {hive_data['hive_id']}")
+                logger.debug(f"Traitement de la ruche : {hive_data['hive_id']}")
                 self.manager.add_or_update_hive(hive_data)
-            print(f"[DEBUG] Current hives in manager: {self.manager.get_all_hives()}")    
+            logger.info("Mise à jour des ruches terminée.")
 
         except Exception as e:
-            print(f"[ERREUR API] {e}")
+            logger.error(f"Erreur lors de la récupération de l'API : {e}")
 
     def start_polling(self):
-        """
-        Lance la récupération automatique toutes les INTERVAL secondes.
-        """
-        self.running = True
+        import threading
 
         def poll():
-            if not self.running:
-                return
-            self.fetch_data()
-           # threading.Timer(INTERVAL, poll).start()
+            if self.running:
+                self.fetch_data()
+                threading.Timer(INTERVAL, poll).start()
 
+        self.running = True
         poll()
 
     def stop_polling(self):

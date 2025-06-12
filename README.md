@@ -8,5 +8,8 @@ Ce projet utilise les  libraries suivantes:
 - matplotlib
 
 # Demarrer le serveur streamlint 
-poetry run python -m app
+
+poetry run python -m app  
+poetry run streamlit run views/dashboard.py
+
 
