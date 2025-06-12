@@ -1,7 +1,5 @@
 from core.manager import HiveManager
-from strategies.overheat import OverheatAnomaly
-from strategies.silence import SilenceAnomaly
-from strategies.swarm import SwarmAnomaly
+from strategies.concrete_anomaly import OverheatAnomaly, SilenceAnomaly, SwarmAnomaly
 
 
 class AnomalyController:
