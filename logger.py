@@ -1,6 +1,6 @@
 import logging
 
-def setup_logger(name="BeeSafeLogger", log_file="beesafe.log"):
+def setup_logger(name="BeeSafeLogger", log_file="data/logs/beesafe.log"):
     logger = logging.getLogger(name)
     logger.setLevel(logging.DEBUG)
 
