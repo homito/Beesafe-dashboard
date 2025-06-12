@@ -40,7 +40,7 @@ class HiveAPIController:
             if not self.running:
                 return
             self.fetch_data()
-            threading.Timer(INTERVAL, poll).start()
+           # threading.Timer(INTERVAL, poll).start()
 
         poll()
 
