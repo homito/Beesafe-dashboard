@@ -17,7 +17,7 @@ def main():
     The command is equivalent to running `streamlit run src/views/dashboard.py` in the terminal.
     """
     sys.argv = ["streamlit", "run", "src/views/dashboard.py"]
-    stcli.main()
+    #stcli.main()
 
 if __name__ == "__main__":
     main()
