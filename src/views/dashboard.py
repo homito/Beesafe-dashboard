@@ -1,63 +1,66 @@
 import sys
 import os
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 import traceback
 from datetime import datetime
 import streamlit as st
 from streamlit_autorefresh import st_autorefresh
 import plotly.graph_objects as go
+from core.alert_manager import AlertManager
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
 
 from core.manager import HiveManager
 from controller.anomaly_controller import AnomalyController
 from controller.hive_controller import HiveAPIController
 
 try:
-    # 🛠 Configuration de la page
     st.set_page_config(page_title="BeeSafe Dashboard", layout="wide")
-
-    # 🔄 Rafraîchissement automatique toutes les 5 secondes
     st_autorefresh(interval=5000, key="refresh")
 
-    # 📡 Initialisation du contrôleur une seule fois
     if "controller" not in st.session_state:
         st.session_state.controller = HiveAPIController()
 
+    if "alert_manager" not in st.session_state:
+        st.session_state.alert_manager = AlertManager()
+        st.session_state.previous_alerts = set()
+
+    if "data_history" not in st.session_state:
+        st.session_state.data_history = {}
+
     controller = st.session_state.controller
+    alert_manager = st.session_state.alert_manager
+    previous_alerts = st.session_state.previous_alerts
+
     try:
         controller.fetch_data()
     except Exception as e:
         st.error(f"Erreur lors de la récupération de données : {e}")
 
-    # 📦 Initialisation de l'historique si absent
-    if "data_history" not in st.session_state:
-        st.session_state.data_history = {}
-
-    # 🛠 Initialisation de l'historique des alertes
-    if "alert_history" not in st.session_state:
-        st.session_state.alert_history = []
-
-    # 📡 Détection des alertes
     anomaly_controller = AnomalyController()
     alerts = anomaly_controller.detect_anomalies()
+    new_alerts = []
 
-    # Enregistrement des nouvelles alertes dans l'historique
     for alert in alerts:
-        alert_entry = {
-            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "hive_id": alert.split("sur ")[-1].split(" ")[0],  # Extrait ruche
-            "type": "Surchauffe" if "Surchauffe" in alert else
-                    "Silence" if "Silence" in alert else
-                    "Essaimage",
-            "message": alert
-        }
-        if alert_entry not in st.session_state.alert_history:
-            st.session_state.alert_history.append(alert_entry)
+        hive_id = alert.split("sur ")[-1].split(" ")[0]
+        anomaly_type = (
+            "Surchauffe" if "Surchauffe" in alert else
+            "Silence" if "Silence" in alert else
+            "Essaimage"
+        )
+        alert_key = f"{hive_id}-{anomaly_type}"
+        if alert_key not in previous_alerts:
+            previous_alerts.add(alert_key)
+            alert_entry = {
+                "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "hive_id": hive_id,
+                "type": anomaly_type,
+                "message": alert
+            }
+            alert_manager.save_alert(alert_entry)
+            new_alerts.append(alert)
 
-    # Garder uniquement les 100 dernières alertes
-    st.session_state.alert_history = st.session_state.alert_history[-100:]
-
-    # 📥 Récupération des données actuelles des ruches
     manager = HiveManager.get_instance()
     hives = manager.get_all_hives()
 
@@ -65,39 +68,32 @@ try:
         st.warning("Aucune ruche détectée pour le moment. En attente de données...")
         st.stop()
 
-    # Mise à jour de l'historique local des données des ruches
     for hive in hives:
         if hive.id not in st.session_state.data_history:
             st.session_state.data_history[hive.id] = []
-
         if hive.data_history:
             latest_data = hive.data_history[-1]
             if not st.session_state.data_history[hive.id] or latest_data != st.session_state.data_history[hive.id][-1]:
                 st.session_state.data_history[hive.id].append(latest_data)
+            MAX_DISPLAY = 200
+            if len(st.session_state.data_history[hive.id]) > MAX_DISPLAY:
+                st.session_state.data_history[hive.id] = st.session_state.data_history[hive.id][-MAX_DISPLAY:]
 
-            if len(st.session_state.data_history[hive.id]) > 100:
-                st.session_state.data_history[hive.id] = st.session_state.data_history[hive.id][-100:]
-
-    # 🐝 Titre principal
     st.title("🐝 BeeSafe - Dashboard en temps réel")
+    st.sidebar.image("beehive.png", use_container_width=True)
 
-    # 🌄 Image décorative
-    st.sidebar.image("resources/img/beehive.png", use_container_width=True)
-
-    # 🚨 Section Alertes
     st.subheader("🚨 Alertes détectées")
-    if alerts:
-        for alert in alerts:
+    if new_alerts:
+        for alert in new_alerts:
             st.error(alert)
     else:
-        st.success("Aucune anomalie détectée.")
+        st.success("Aucune nouvelle anomalie détectée.")
 
     st.divider()
-
-    # 📜 Historique des alertes (tableau)
     st.subheader("📜 Historique des alertes")
+    alert_history = alert_manager.get_history()
 
-    if st.session_state.alert_history:
+    if alert_history:
         def get_action(anomaly_type):
             return {
                 "Surchauffe": "Ventilation ou déplacer à l’ombre",
@@ -105,20 +101,17 @@ try:
                 "Essaimage": "Inspection + équilibrage des cadres"
             }.get(anomaly_type, "—")
 
-        alert_display = []
-        for entry in st.session_state.alert_history:
-            alert_display.append({
-                "Date": entry["timestamp"],
-                "Ruche": entry["hive_id"],
-                "Type d'anomalie": entry["type"],
-                "Action à effectuer": get_action(entry["type"])
-            })
+        alert_display = [{
+            "Date": entry["timestamp"],
+            "Ruche": entry["hive_id"],
+            "Type d'anomalie": entry["type"],
+            "Action à effectuer": get_action(entry["type"])
+        } for entry in alert_history]
 
         st.dataframe(alert_display, use_container_width=True)
     else:
         st.info("Aucune alerte détectée pour l’instant.")
 
-    # 📊 État des ruches
     st.subheader("📊 État des ruches")
     st.write(f"Nombre de ruches détectées : {len(hives)}")
     cols = st.columns(3)
@@ -127,8 +120,8 @@ try:
         with cols[i % 3]:
             st.markdown(
                 f"""
-                <div style="background-color:#f9f9f9;padding:15px;border-radius:10px">
-                    <h4 style="text-align:center;">{hive.id.upper()}</h4>
+                <div style=\"background-color:#f9f9f9;padding:15px;border-radius:10px\">
+                    <h4 style=\"text-align:center;\">{hive.id.upper()}</h4>
                 """,
                 unsafe_allow_html=True
             )
@@ -142,8 +135,8 @@ try:
 
             st.markdown(
                 f"""
-                <p><b>Température:</b> <span style="color:green;">{temperature} °C</span></p>
-                <p><b>Sound_db:</b> <span style="color:teal;">{sound_db} dB</span></p>
+                <p><b>Température:</b> <span style=\"color:green;\">{temperature} °C</span></p>
+                <p><b>Sound_db:</b> <span style=\"color:teal;\">{sound_db} dB</span></p>
                 <p><b>Spectrum 1:</b> {spectrum[0]}</p>
                 <p><b>Spectrum 2:</b> {spectrum[1]}</p>
                 <p><b>Spectrum 3:</b> {spectrum[2]}</p>
@@ -155,7 +148,6 @@ try:
                 unsafe_allow_html=True
             )
 
-    # 📉 Graphique température
     st.subheader("📉 Évolution de la température")
     fig_temp = go.Figure()
 
@@ -163,13 +155,7 @@ try:
         history = st.session_state.data_history[hive.id]
         times = [i * 5 for i in range(len(history))]
         temps = [entry.get("temperature", None) for entry in history]
-
-        fig_temp.add_trace(go.Scatter(
-            x=times,
-            y=temps,
-            mode='lines+markers',
-            name=hive.id
-        ))
+        fig_temp.add_trace(go.Scatter(x=times, y=temps, mode='lines+markers', name=hive.id))
 
     fig_temp.update_layout(
         title="Température dans les ruches",
@@ -180,7 +166,6 @@ try:
     )
     st.plotly_chart(fig_temp, use_container_width=True)
 
-    # 🔊 Graphique spectre sonore
     st.divider()
     st.subheader("🔊 Spectre sonore - 4 bandes")
 
@@ -196,12 +181,7 @@ try:
 
         fig_spec = go.Figure()
         for band, values in spectrum_data.items():
-            fig_spec.add_trace(go.Scatter(
-                x=times,
-                y=values,
-                mode='lines+markers',
-                name=band
-            ))
+            fig_spec.add_trace(go.Scatter(x=times, y=values, mode='lines+markers', name=band))
 
         fig_spec.update_layout(
             title=f"Spectre sonore - {hive.id}",
@@ -212,7 +192,6 @@ try:
         )
         st.plotly_chart(fig_spec, use_container_width=True)
 
-    # 🛠 Debug Sidebar
     st.sidebar.write("🛠 Debug")
     st.sidebar.write(f"Nombre de ruches : {len(hives)}")
     for hive in hives:
