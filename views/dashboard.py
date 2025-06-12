@@ -1,11 +1,12 @@
 import sys
 import os
 import traceback
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
+from datetime import datetime
 import streamlit as st
 from streamlit_autorefresh import st_autorefresh
 import plotly.graph_objects as go
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from core.manager import HiveManager
 from controller.anomaly_controller import AnomalyController
@@ -32,16 +33,39 @@ try:
     if "data_history" not in st.session_state:
         st.session_state.data_history = {}
 
-    # 📥 Récupération des données actuelles
-    manager = HiveManager.get_instance()
+    # 🛠 Initialisation de l'historique des alertes
+    if "alert_history" not in st.session_state:
+        st.session_state.alert_history = []
+
+    # 📡 Détection des alertes
     anomaly_controller = AnomalyController()
+    alerts = anomaly_controller.detect_anomalies()
+
+    # Enregistrement des nouvelles alertes dans l'historique
+    for alert in alerts:
+        alert_entry = {
+            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "hive_id": alert.split("sur ")[-1].split(" ")[0],  # Extrait ruche
+            "type": "Surchauffe" if "Surchauffe" in alert else
+                    "Silence" if "Silence" in alert else
+                    "Essaimage",
+            "message": alert
+        }
+        if alert_entry not in st.session_state.alert_history:
+            st.session_state.alert_history.append(alert_entry)
+
+    # Garder uniquement les 100 dernières alertes
+    st.session_state.alert_history = st.session_state.alert_history[-100:]
+
+    # 📥 Récupération des données actuelles des ruches
+    manager = HiveManager.get_instance()
     hives = manager.get_all_hives()
 
     if not hives:
         st.warning("Aucune ruche détectée pour le moment. En attente de données...")
         st.stop()
 
-    # 🧠 Mise à jour de l'historique local
+    # Mise à jour de l'historique local des données des ruches
     for hive in hives:
         if hive.id not in st.session_state.data_history:
             st.session_state.data_history[hive.id] = []
@@ -62,7 +86,6 @@ try:
 
     # 🚨 Section Alertes
     st.subheader("🚨 Alertes détectées")
-    alerts = anomaly_controller.detect_anomalies()
     if alerts:
         for alert in alerts:
             st.error(alert)
@@ -70,6 +93,30 @@ try:
         st.success("Aucune anomalie détectée.")
 
     st.divider()
+
+    # 📜 Historique des alertes (tableau)
+    st.subheader("📜 Historique des alertes")
+
+    if st.session_state.alert_history:
+        def get_action(anomaly_type):
+            return {
+                "Surchauffe": "Ventilation ou déplacer à l’ombre",
+                "Silence": "Inspection terrain ou capteur",
+                "Essaimage": "Inspection + équilibrage des cadres"
+            }.get(anomaly_type, "—")
+
+        alert_display = []
+        for entry in st.session_state.alert_history:
+            alert_display.append({
+                "Date": entry["timestamp"],
+                "Ruche": entry["hive_id"],
+                "Type d'anomalie": entry["type"],
+                "Action à effectuer": get_action(entry["type"])
+            })
+
+        st.dataframe(alert_display, use_container_width=True)
+    else:
+        st.info("Aucune alerte détectée pour l’instant.")
 
     # 📊 État des ruches
     st.subheader("📊 État des ruches")
