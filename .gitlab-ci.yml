@@ -10,8 +10,7 @@ pylint:
     - apt update
     - apt install bc -y
   script:
-    - echo "Listing all Python files:"
-    - find "**/*.py"
+    - find | grep ".py"
     - /opt/python-file-scorer/score.sh | tee public/lint/lint.txt
     - tail -n 1 public/lint/lint.txt > public/badges/$CI_JOB_NAME.score
   after_script:
