@@ -1,8 +1,16 @@
-## 🐝 Challenge Technique – Save the Beehive (10–13 juin)
-### Groupe 27 - BeesafeDashboard
-### HAPPI VODIE Franck Damien, MEZAHI Luqman, MAHIOUT Yoann
+# BeeSafe Dashboard - Projet technique S06
+HAPPI VODIE, MEZAHI, MAHIOUT
 
-![Save the beehive](resources/img/beehive.png)
+# Installation
+```bash
+poetry install
+```
+
+# Demarrer le serveur streamlint 
+
+```bash
+poetry run beesafe
+```
 
 *Figure: Les 3 ruches connectées*
 

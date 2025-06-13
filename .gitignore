@@ -1,6 +1,16 @@
+# environment
 env/
 .venv
 venv/
 .vscode/
 __pycache__/
 poetry.toml
+
+# logs
+*.log
+*.json
+*.jsonl
+
+# linter
+score.sh
+output.txt
