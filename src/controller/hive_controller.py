@@ -4,7 +4,7 @@ Controller handling API interactions for hive data
 import threading
 import requests
 from core.manager import HiveManager
-from logger import setup_logger
+from utils.logger import setup_logger
 
 API_URL = "https://beehives-api.esiea.fr/ruches"
 INTERVAL = 5  # secondes

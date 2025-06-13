@@ -5,7 +5,7 @@ the historical data of a hive, including sound spectrum and other metrics.
 from typing import List, Dict
 import json
 from pathlib import Path
-from logger import setup_logger
+from utils.logger import setup_logger
 
 logger = setup_logger()
 
