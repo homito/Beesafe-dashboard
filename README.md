@@ -1,230 +1,65 @@
-# BeeSafe Dashboard - Projet technique S06
-HAPPI VODIE, MEZAHI, MAHIOUT
+# 🐝 BeeSafe Dashboard - Projet technique S06
+**Groupe 27** - HAPPI VODIE Franck Damien, MEZAHI Luqman, MAHIOUT Yoann
 
-# Installation
+
+- pour consulter le sujet complet, voir [resources/sujet.md](resources/sujet.md)
+- pour consulter le livrable conception initial, voir [Livrables/conception.md](Livrables/conception.md)
+# Installation et démarrage
+Pour installer les dépendances avec Poetry, exécutez la commande suivante:
 ```bash
 poetry install
 ```
 
-# Demarrer le serveur streamlint 
-
+Pour démarrer le projet, utilisez la commande suivante:
 ```bash
 poetry run beesafe
 ```
 
-*Figure: Les 3 ruches connectées*
+# Structure du projet
+Le projet est organisé selon le modèle **MVC** pour une séparation claire des responsabilités:
 
-> « Si l’abeille disparaissait de la surface du globe, l’homme n’aurait plus que quatre années à vivre. »
-
-*Au fil des siècles, les abeilles ont fasciné les civilisations par leur intelligence collective, leur sens de l’organisation, et leur rôle vital dans l’écosystème. Mais aujourd’hui, au cœur du XXI <sup>e</sup> siècle numérique, Apis mellifera est en sursis. Les menaces se multiplient, et avec elles, le besoin d’outils de surveillance intelligents, précis, et réactifs.*
-
-*Certaines menaces sont visibles à l’œil nu, d’autres sont silencieuses, insidieuses, et dévastatrices. Parmi les plus critiques:*
-
-- **🌡️ Stress thermique:** au-delà de 37 °C, la colonie se dérègle, les larves meurent, la cire fond, les abeilles fuient.
-- **🔇 Silence anormal:** signe possible d’un empoisonnement massif, d’une colonie morte ou désorganisée, ou d’un effondrement neurologique induit par des pesticides.
-- **🕊️ Essaimage:** départ soudain d’une partie de la colonie, parfois naturel, parfois signe de stress majeur ou de surpopulation non gérée.
-
-*Votre rôle, cette semaine, sera de concevoir un système capable de voir, écouter, analyser — et alerter. Votre dashboard ne sera pas un simple graphique interactif: ce sera une sentinelle. Vous êtes les architectes d’une veille apicole augmentée, où chaque surchauffe, chaque silence, chaque envol anormal doit être interprété comme un signal faible, une pulsation du vivant.*
-
-**Bienvenue dans le monde de la BeeTech. Ici, une erreur de seuil peut coûter une reine. À vous de coder juste, et d’écouter le silence.**
-
-**Contexte:** vous êtes en charge de la **surveillance intelligente de 3 ruches connectées**. Chaque ruche envoie des données en temps réel via une API REST centralisée (toutes les 5 secondes).
-
-Votre mission consiste à concevoir un système capable de:
-
-- 📡 Collecter et analyser en direct les données des 3 ruches,
-- 🧠 Détecter automatiquement des **anomalies** (surchauffe, silence, essaimage…),
-- 📊 Afficher un **dashboard clair et interactif**, pour le monitoring temps réel,
-- 🚨 Générer des **alertes visuelles** et/ou **rapports automatisés**.
-
-Vous travaillerez par **binôme** du mardi 10 au vendredi 13 juin inclus. Une **démo live** sera organisée le vendredi avec injection d’anomalies. Vous aurez 5 minutes par binôme pour:
-
-- Présenter votre solution,
-- Montrer votre dashboard réactif,
-- Expliquer votre logique de détection.
-
-**Langage imposé:** Python  
-**Interface:** libre (Streamlit, Flask, CLI, Jupyter…)  
-**Rendu attendu:** dépôt GitHub propre avec README, structure de projet, et code commenté
-
-## 📊 Paramètres collectés et interprétation
-
-L’API fournit, toutes les 5 secondes, un état de chaque ruche sous forme de données horodatées. Chaque variable correspond à un indicateur biologique ou comportemental utile pour la surveillance de la colonie:
-
-| Paramètre | Description | Valeurs normales | Utilité |
-| --- | --- | --- | --- |
-| `temperature` | Température interne de la ruche | 33–36 °C | Surveillance thermique, détection de surchauffe ou de désertion |
-| `sound_db` | Niveau sonore global (en décibels) | 40–55 dB | Détection de silence anormal, activité ou stress |
-| `sound_spectrum` | Analyse fréquentielle du son (4 bandes) | Répartition équilibrée entre 0 et 1 | Identification de spectres plats (colonie morte ou silencieuse) |
-| `activity_in` | Nombre d’abeilles entrées pendant les 5 dernières secondes | 140–170 | Mesure de l’activité de butinage / retour |
-| `activity_out` | Nombre d’abeilles sorties pendant les 5 dernières secondes | 130–165 | Mesure de l’activité de sortie ou d’essaimage |
-
----
-
-## 🌐 Accès à l’API Beehive Live
-
-Une API REST a été mise en place pour simuler les 3 ruches. Chaque ruche envoie des données toutes les **5 secondes**.
-
-### 📥 Requête GET
-
-Pour récupérer les dernières données en direct, effectuez une requête GET vers:
-
-```swift
-GET https://beehives-api.esiea.fr/ruches
+```plaintext
+src/
+    ├─ models/        # Gestion des classes métier (ruches, anomalies)
+    ├─ controller/    # Gestion de l'API, détection et mise à jour des modèles
+    ├─ views/         # Gestion de l'interface du dashboard (Streamlit)
+    ├─ utils/         # Utilitaires divers (helpers, logging, configuration)
+    ├─ core/          # Logique principale de l'application
+    └─ app.py        # Point d'entrée de l'application
 ```
 
-Cette URL retourne un tableau JSON avec les données des **3 ruches simultanément**.
+## Diagramme UML
+![UML Diagram](resources/img/diagram.png)
+## Design patterns utilisés
+- **MVC (Model-View-Controller)** : Séparation entre la logique métier, l’interface utilisateur et l’orchestration.
+- **Singleton** : `HiveManager` centralise la gestion des ruches et garantit une seule instance globale.
+- **Strategy** : Chaque type d’anomalie (surchauffe, silence, essaimage) est implémenté comme une stratégie interchangeable pour la détection.
 
-### 📤 Exemple de réponse JSON
+# Fonctionnement global
+Le projet BeesafeDashboard vise à surveiller en temps réel 3 ruches connectées, détecter automatiquement les anomalies critiques (surchauffe, silence, essaimage) et afficher un dashboard interactif et réactif.
 
-```json
-[
-  {
-    "hive_id": "ruche_1",
-    "timestamp": "2025-06-10T09:30:15Z",
-    "temperature": 34.6,
-    "sound_db": 47.2,
-    "sound_spectrum": [0.02, 0.15, 0.43, 0.23],
-    "activity_in": 153,
-    "activity_out": 147
-  },
-  {
-    "hive_id": "ruche_2",
-    "timestamp": "2025-06-10T09:30:15Z",
-    "temperature": 35.1,
-    "sound_db": 44.5,
-    "sound_spectrum": [0.03, 0.18, 0.40, 0.22],
-    "activity_in": 160,
-    "activity_out": 159
-  },
-  {
-    "hive_id": "ruche_3",
-    "timestamp": "2025-06-10T09:30:15Z",
-    "temperature": 33.9,
-    "sound_db": 50.3,
-    "sound_spectrum": [0.01, 0.10, 0.48, 0.21],
-    "activity_in": 145,
-    "activity_out": 148
-  }
-]
-```
+## Models
 
-Chaque appel retourne l’état actuel des 3 ruches. Votre application devra interroger cette URL toutes les 5 secondes (polling), idéalement de façon asynchrone ou non bloquante, afin de mettre à jour votre dashboard en temps réel sans bloquer l’IHM.
+- **HiveManager** : Singleton, gère l’ensemble des ruches, centralise les paramètres globaux (seuils, logs) et maintient les historiques.
+- **Hive** : représente une ruche individuelle, stocke les données brutes et les états internes.
+- **Anomaly (interface/abstraite)** : définit la méthode `detect()` pour les stratégies d'anomalie.
+    - **OverheatAnomaly** : détecte la surchauffe (>37°C pendant 30 secondes consécutives).
+    - **SilenceAnomaly** : détecte le silence anormal (sound_db < 35 dB, spectre plat, pendant 3 cycles).
+    - **SwarmAnomaly** : détecte l’essaimage (activity_out > activity_in + 30, pendant 3 cycles).
+- **Context** : permet de changer dynamiquement la stratégie de détection d’anomalie en fonction des besoins.
 
----
+### Controllers
 
-## ⚠️ Anomalies à détecter automatiquement
+- **HiveController** : interagit avec l’API pour récupérer les données des ruches, met à jour les modèles (`HiveManager`, `Hive`) et transmet les données à la vue.
+- **AnomalyDetectionController** : orchestre la détection d’anomalies en appliquant les stratégies appropriées, génère des alertes et les transmet à la vue.
 
-### 🟥 1. Surchauffe de la ruche
+### Views
 
-- **Critère:** température > 37 °C pendant plus de *30 secondes consécutives*.
-- **Conséquence possible:** stress thermique, mortalité, désertification de la ruche.
-- **Action recommandée:** alerte + ventilation ou déplacement à l’ombre.
+- **Dashboard** : interface utilisateur développée avec Streamlit, affiche les données en temps réel, les graphiques interactifs et les alertes visuelles. Permet également de consulter les historiques et de configurer les seuils.
 
-### 🔇 2. Silence anormal
+## Fonctionnement global
 
-- **Critères combinés:**
-	- niveau sonore *(sound\_db)* < 35 dB
-	- spectrum quasi-plat *(écart-type < 0.05)*
-	- pendant au moins *3 cycles consécutifs* (≈ 15 sec)
-- **Hypothèse:** ruche inactive, morte ou capteur défectueux.
-- **Action:** inspection terrain ou vérification du capteur.
-
-### 🕊️ 3. Essaimage potentiel
-
-- **Critère:**`activity_out > activity_in + 30` pendant *au moins 3 cycles*.
-- **Contexte:** fuite massive d’abeilles, possible division de colonie.
-- **Action:** inspection immédiate + équilibrage des cadres si besoin.
-
----
-
-## 🧱 Patterns recommandés (structure du code)
-
-Pour vous aider à structurer proprement votre projet, plusieurs **design patterns** sont recommandés. Leur usage est libre mais encouragé pour avoir un code lisible, modulaire et maintenable.
-
-### 📐 1. MVC – Model View Controller
-
-- **Model:** stocke les données brutes, historiques, états internes des ruches.
-- **View:** interface utilisateur (Streamlit ou Flask), affiche les graphes et alertes.
-- **Controller:** interroge l’API, déclenche la détection, orchestre la mise à jour de la vue.
-
-**Conseillé si vous utilisez une interface web.**
-
-### 🔔 2. Observer
-
-Permet de déclencher automatiquement une mise à jour à chaque réception de données.
-
-- Interrogez l’API toutes les 5 secondes via un thread ou timer.
-- Chaque mise à jour: stockage + analyse + affichage + alerte si besoin.
-
-### 🧠 3. Strategy
-
-Séparez proprement vos **stratégies de détection d’anomalies**.
-
-- Exemples: seuils fixes, z-score, régression linéaire…
-- Permet de changer de stratégie en 1 ligne: `detector = ZScoreDetector()`
-
-### 🗂️ 4. Singleton
-
-Utilisez un objet central (par exemple `HiveManager`) pour gérer:
-
-- Les paramètres globaux (seuils, logs…)
-- L’état de chaque ruche
-- Les historiques et détections
-
-### 🏭 5. Factory (bonus avancé)
-
-Permet d’instancier dynamiquement des objets selon un fichier de config.
-
-- Exemple: lire un JSON pour choisir automatiquement la stratégie ou les seuils selon la ruche.
-
-Intéressant pour aller plus loin dans l’architecture logicielle.
-
----
-
-## 📝 Rendu attendu & Soutenance finale
-
-### 📁 Dépôt GitLab (obligatoire)
-
-Chaque binôme doit déposer son projet sur la **forge GitLab de l’ESIEA**, avec:
-
-- Un `README.md` clair expliquant:
-- Le fonctionnement global de l’application
-	- Les patterns utilisés
-	- Les instructions pour lancer le projet
-- Un code **structuré**, **commenté** et versionné proprement (branches, commits clairs)
-- Au moins 1 issue créée et utilisée dans GitLab
-
-### 🎓 Soutenance finale – Vendredi
-
-Un créneau de **10 minutes par binôme** est prévu, incluant:
-
-- ⏱️ **5 minutes de démo** du dashboard avec explication technique
-- ❓ **5 minutes de questions/réponses** avec les encadrants
-
-### 🔴 Monitoring en temps réel (live)
-
-Une session de **monitoring en direct de 1 heure** précédera les soutenances. Pendant cette phase:
-
-- Les 3 ruches virtuelles enverront des données toutes les 5 secondes
-- Plusieurs **anomalies simulées** seront injectées aléatoirement
-- Votre dashboard doit détecter et **réagir automatiquement** (alertes visibles)
-
-La soutenance s’appuiera sur les performances observées lors de ce monitoring.
-
-### 🎯 Éléments évalués
-
-- Fonctionnalité du dashboard (temps réel, alertes visibles)
-- Clarté et propreté du code (structure, patterns, commentaires)
-- Capacité à détecter et expliquer les anomalies
-- Usage de GitLab (README, branches, issues)
-- Clarté de la démo et qualité des réponses orales
-
-### 📊 Grille d’évaluation finale par étudiant (note sur 20)
-
-| 👤 Nom | 👥 Binôme | 📊 Dashboard   (/6) | 🧠 Code & structure   (/5) | 🔧 GitLab & README   (/3) | 🎤 Soutenance   orale (/6) | **✅ Total   /20** | 📝 Commentaires |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Alice Dupont | Alice & Bob |  |  |  |  |  |  |
-| Bob Martin | Alice & Bob |  |  |  |  |  |  |
-
-🐝 Que vos boucles soient légères, vos threads dociles, et vos abeilles... toujours vivantes.
+1. **Collecte** : toutes les 5 secondes, le `HiveController` interroge l’API REST pour récupérer les données des 3 ruches.
+2. **Mise à jour** : les données sont stockées dans les modèles (`HiveManager`, `Hive`) pour un accès centralisé et une gestion des historiques.
+3. **Détection** : les contrôleurs (`AnomalyDetectionController`, `HiveController`, `AlertController`) collaborent pour appliquer les stratégies d’anomalie sur chaque ruche, déclencher des alertes et gérer leur historique.
+4. **Affichage** : le `Dashboard` se met à jour automatiquement pour afficher les données en temps réel, les alertes et les graphiques interactifs.
