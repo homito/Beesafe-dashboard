@@ -106,7 +106,7 @@ def main():
         else:
             st.info("Aucune alerte détectée pour l’instant.")
 
-        st.subheader("� État des ruches")
+        st.subheader("📊 État des ruches")
         st.write(f"Nombre de ruches détectées : {len(hives)}")
         cols = st.columns(3)
 
