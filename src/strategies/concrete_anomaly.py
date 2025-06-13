@@ -9,6 +9,7 @@ Classes:
 """
 import statistics
 from strategies.base import AnomalyStrategy
+from utils.constants import ANOMALY_THRESHOLDS
 
 class OverheatAnomaly(AnomalyStrategy):
     """
@@ -25,11 +26,14 @@ class OverheatAnomaly(AnomalyStrategy):
         Returns:
             bool: True if an overheat anomaly is detected, False otherwise.
         """
-        if len(hive_history) < 6:
+        if len(hive_history) < ANOMALY_THRESHOLDS["overheat"]["duration"]:
             return False
 
-        last_values = hive_history[-6:]
-        return all(entry["temperature"] > 37 for entry in last_values)
+        last_values = hive_history[-(ANOMALY_THRESHOLDS["overheat"]["duration"]):]
+        return all(
+            entry["temperature"] > ANOMALY_THRESHOLDS["overheat"]["criteria"]
+            for entry in last_values
+        )
 
     def get_alert_message(self, hive_id: str) -> str:
         """
@@ -61,13 +65,13 @@ class SilenceAnomaly(AnomalyStrategy):
         Returns:
             bool: True if an abnormal silence anomaly is detected, False otherwise.
         """
-        if len(hive_history) < 3:
+        if len(hive_history) < ANOMALY_THRESHOLDS["silence"]["duration"]:
             return False
 
-        last_entries = hive_history[-3:]
+        last_entries = hive_history[-(ANOMALY_THRESHOLDS["silence"]["duration"]):]
 
         for entry in last_entries:
-            if entry["sound_db"] >= 35:
+            if entry["sound_db"] >= ANOMALY_THRESHOLDS["silence"]["criteria1"]:
                 return False
 
             spectrum = entry.get("sound_spectrum", [])
@@ -75,7 +79,7 @@ class SilenceAnomaly(AnomalyStrategy):
                 return False
 
             std_dev = statistics.stdev(spectrum)
-            if std_dev >= 0.05:
+            if std_dev >= ANOMALY_THRESHOLDS["silence"]["criteria2"]:
                 return False
 
         return True
@@ -108,13 +112,16 @@ class SwarmAnomaly(AnomalyStrategy):
             Returns:
                 bool: True if a swarming anomaly is detected, False otherwise.
         """
-        if len(hive_history) < 3:
+        if len(hive_history) < ANOMALY_THRESHOLDS["swarm"]["duration"]:
             return False
 
-        last_entries = hive_history[-3:]
+        last_entries = hive_history[-(ANOMALY_THRESHOLDS["swarm"]["duration"]):]
 
         for entry in last_entries:
-            if entry["activity_out"] <= entry["activity_in"] + 30:
+            if (
+                entry["activity_out"]
+                <= entry["activity_in"] + ANOMALY_THRESHOLDS["swarm"]["criteria"]
+            ):
                 return False
 
         return True
