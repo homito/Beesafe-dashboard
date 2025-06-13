@@ -1,3 +1,11 @@
+"""
+# BeeSafe - Dashboard
+This module provides the main dashboard for the BeeSafe application,
+which is a real-time monitoring system for beehives. It is designed to
+be the implementation of the view layer in the MVC architecture of the project.
+It uses Streamlit for the frontend and integrates with various controllers
+to fetch and display hive data, detect anomalies, and manage alerts.
+"""
 import traceback
 from datetime import datetime
 import streamlit as st
@@ -8,7 +16,15 @@ from core.manager import HiveManager
 from controller.anomaly_controller import AnomalyController
 from controller.hive_controller import HiveAPIController
 
+MAX_DISPLAY = 200
+
 def main():
+    """
+    Main function to run the BeeSafe dashboard.
+    This function initializes the Streamlit app, sets up the page configuration,
+    and manages the state of the application, including fetching data from the API,
+    detecting anomalies, and displaying alerts and hive data.
+    """
     try:
         st.set_page_config(page_title="BeeSafe Dashboard", layout="wide")
         st_autorefresh(interval=5000, key="refresh")
@@ -67,19 +83,23 @@ def main():
                 st.session_state.data_history[hive.id] = []
             if hive.data_history:
                 latest_data = hive.data_history[-1]
-                if not st.session_state.data_history[hive.id] or latest_data != st.session_state.data_history[hive.id][-1]:
+                if (
+                    not st.session_state.data_history[hive.id] or
+                    latest_data != st.session_state.data_history[hive.id][-1]
+                ):
                     st.session_state.data_history[hive.id].append(latest_data)
-                MAX_DISPLAY = 200
                 if len(st.session_state.data_history[hive.id]) > MAX_DISPLAY:
-                    st.session_state.data_history[hive.id] = st.session_state.data_history[hive.id][-MAX_DISPLAY:]
+                    st.session_state.data_history[hive.id] = (
+                        st.session_state.data_history[hive.id][-MAX_DISPLAY:]
+                    )
 
         st.title("🐝 BeeSafe - Dashboard en temps réel")
         st.sidebar.image("resources/img/beehive.png", use_container_width=True)
 
         st.subheader("🚨 Alertes détectées")
         if new_alerts:
-                for alert in new_alerts:
-                    st.error(alert)
+            for alert in new_alerts:
+                st.error(alert)
         else:
             st.success("Aucune nouvelle anomalie détectée.")
 
@@ -192,7 +212,7 @@ def main():
             st.sidebar.write(f"{hive.id} : {len(hive.data_history)} données")
 
     except Exception as e:
-        st.error("❌ Une erreur critique empêche le chargement du dashboard.")
+        st.error(f"❌ Une erreur critique empêche le chargement du dashboard : {e}")
         st.code(traceback.format_exc())
 
 if __name__ == "__main__":
