@@ -2,7 +2,7 @@
 Controller handling anomaly detection in hives.
 """
 from core.manager import HiveManager
-from strategies.base import AnomalyContext
+from src.strategies.anomaly import AnomalyContext
 from strategies.concrete_anomaly import OverheatAnomaly, SilenceAnomaly, SwarmAnomaly
 
 

@@ -8,7 +8,7 @@ Classes:
     SwarmAnomaly: Detects swarm anomalies based on hive activity patterns.
 """
 import statistics
-from strategies.base import AnomalyStrategy
+from src.strategies.anomaly import AnomalyStrategy
 from utils.constants import ANOMALY_THRESHOLDS
 
 class OverheatAnomaly(AnomalyStrategy):
