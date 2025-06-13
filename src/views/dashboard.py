@@ -11,7 +11,7 @@ from datetime import datetime
 import streamlit as st
 from streamlit_autorefresh import st_autorefresh
 import plotly.graph_objects as go
-from core.alert_manager import AlertManager
+from controller.alert_controller import AlertManager
 from core.manager import HiveManager
 from controller.anomaly_controller import AnomalyController
 from controller.hive_controller import HiveAPIController

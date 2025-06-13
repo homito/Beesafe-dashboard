@@ -6,9 +6,9 @@ import json
 from pathlib import Path
 from utils.constants import ALERT_LOG_PATH
 
-class AlertManager:
+class AlertController:
     """
-    AlertManager is responsible for managing the alert history.
+    AlertController is responsible for controlling the alert history.
     It handles loading, saving, and retrieving alert entries from a JSONL file.
     Attributes:
         file_path (Path): The path to the alert history file.
