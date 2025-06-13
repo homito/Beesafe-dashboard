@@ -31,15 +31,15 @@ def main():
         if "controller" not in st.session_state:
             st.session_state.controller = HiveAPIController()
 
-        if "alert_manager" not in st.session_state:
-            st.session_state.alert_manager = AlertController()
+        if "alert_controller" not in st.session_state:
+            st.session_state.alert_controller = AlertController()
             st.session_state.previous_alerts = set()
 
         if "data_history" not in st.session_state:
             st.session_state.data_history = {}
 
         controller = st.session_state.controller
-        alert_manager = st.session_state.alert_manager
+        alert_controller = st.session_state.alert_controller
         previous_alerts = st.session_state.previous_alerts
 
         try:
@@ -67,7 +67,7 @@ def main():
                     "type": anomaly_type,
                     "message": alert
                 }
-                alert_manager.save_alert(alert_entry)
+                alert_controller.save_alert(alert_entry)
                 new_alerts.append(alert)
 
         manager = HiveManager.get_instance()
@@ -104,7 +104,7 @@ def main():
 
         st.divider()
         st.subheader("📜 Historique des alertes")
-        alert_history = alert_manager.get_history()
+        alert_history = alert_controller.get_history()
 
         if alert_history:
             def get_action(anomaly_type):
