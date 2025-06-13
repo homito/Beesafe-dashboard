@@ -5,9 +5,7 @@ import threading
 import requests
 from core.manager import HiveManager
 from utils.logger import setup_logger
-
-API_URL = "https://beehives-api.esiea.fr/ruches"
-INTERVAL = 5  # secondes
+from utils.constants import API_URL, FETCH_INTERVAL
 
 logger = setup_logger()
 
@@ -33,7 +31,7 @@ class HiveAPIController:
         """
         try:
             logger.info("Récupération des données de l'API...")
-            timeout = INTERVAL * 2
+            timeout = FETCH_INTERVAL * 2
             response = requests.get(API_URL, timeout=timeout)
             response.raise_for_status()
             data = response.json()
@@ -56,7 +54,7 @@ class HiveAPIController:
         def poll():
             if self.running:
                 self.fetch_data()
-                threading.Timer(INTERVAL, poll).start()
+                threading.Timer(FETCH_INTERVAL, poll).start()
 
         self.running = True
         poll()

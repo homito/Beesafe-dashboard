@@ -15,8 +15,7 @@ from core.alert_manager import AlertManager
 from core.manager import HiveManager
 from controller.anomaly_controller import AnomalyController
 from controller.hive_controller import HiveAPIController
-
-MAX_DISPLAY = 200
+from utils.constants import MAX_DISPLAY, FETCH_INTERVAL
 
 def main():
     """
@@ -27,7 +26,7 @@ def main():
     """
     try:
         st.set_page_config(page_title="BeeSafe Dashboard", layout="wide")
-        st_autorefresh(interval=5000, key="refresh")
+        st_autorefresh(interval=(FETCH_INTERVAL * 1000), key="refresh")
 
         if "controller" not in st.session_state:
             st.session_state.controller = HiveAPIController()

@@ -6,10 +6,10 @@ from typing import List, Dict
 import json
 from pathlib import Path
 from utils.logger import setup_logger
+from utils.constants import HIVE_LOG_PATH
 
 logger = setup_logger()
 
-HIVE_LOG_PATH = "data/hives/"
 
 class Hive:
     """

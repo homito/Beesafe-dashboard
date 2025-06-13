@@ -4,8 +4,7 @@ This module manages alert history for the Hive system.
 """
 import json
 from pathlib import Path
-
-ALERT_LOG_PATH = "data/alerts/"
+from utils.constants import ALERT_LOG_PATH
 
 class AlertManager:
     """
