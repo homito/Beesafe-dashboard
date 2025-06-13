@@ -11,10 +11,10 @@ from datetime import datetime
 import streamlit as st
 from streamlit_autorefresh import st_autorefresh
 import plotly.graph_objects as go
-from controller.alert_controller import AlertManager
 from core.manager import HiveManager
 from controller.anomaly_controller import AnomalyController
 from controller.hive_controller import HiveAPIController
+from controller.alert_controller import AlertController
 from utils.constants import MAX_DISPLAY, FETCH_INTERVAL
 
 def main():
@@ -32,7 +32,7 @@ def main():
             st.session_state.controller = HiveAPIController()
 
         if "alert_manager" not in st.session_state:
-            st.session_state.alert_manager = AlertManager()
+            st.session_state.alert_manager = AlertController()
             st.session_state.previous_alerts = set()
 
         if "data_history" not in st.session_state:
