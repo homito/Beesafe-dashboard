@@ -2,6 +2,7 @@
 Controller handling anomaly detection in hives.
 """
 from core.manager import HiveManager
+from strategies.base import AnomalyContext
 from strategies.concrete_anomaly import OverheatAnomaly, SilenceAnomaly, SwarmAnomaly
 
 
@@ -12,10 +13,12 @@ class AnomalyController:
     and updates the HiveManager Singleton instance.
     Attributes:
         manager (HiveManager): Instance of HiveManager to access hive data.
+        context (AnomalyContext): Context for anomaly detection strategies.
         strategies (list): List of anomaly detection strategies to apply.
     """
     def __init__(self):
         self.manager = HiveManager.get_instance()
+        self.context: AnomalyContext
 
         # List of strategies to detect anomalies
         self.strategies = [
@@ -37,8 +40,9 @@ class AnomalyController:
         for hive in self.manager.get_all_hives():
             history = hive.get_recent_history()
             for strategy in self.strategies:
-                if strategy.detect(history):
-                    alerts.append(strategy.get_alert_message(hive.id))
+                self.context = AnomalyContext(strategy)
+                if self.context.detect_anomaly(history):
+                    alerts.append(self.context.get_alert_message(hive.id))
 
         return alerts
 
